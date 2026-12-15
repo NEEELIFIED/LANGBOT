@@ -1,0 +1,26 @@
+# Keep the image build small and free of secrets: only app/ and the config
+# files the Dockerfile copies are needed.
+.git/
+.gitignore
+.env
+.env.*
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.vscode/
+*.ipynb
+.ipynb_checkpoints/
+
+# Local data (chats, documents)
+chatbot.db*
+rag_store/
+
+# Not needed to run the app
+benchmark/
+evals/
+tests/
+*.md
+docker-compose.yml
+requirements-dev.txt
+pytest.ini

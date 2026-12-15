@@ -1,0 +1,78 @@
+{
+  "_about": "Questions about evals/data/acme_handbook.md. 'facts' is a list of groups; an answer is correct when it contains at least one spelling from every group (case and commas ignored). 'passage_facts' says what the retrieved passages must contain (default: the same as 'facts'). 'should_search' is whether the bot should look in the documents at all.",
+  "questions": [
+    {"id": "D1", "category": "direct", "question": "How many days of paid leave do employees get per year?", "facts": [["24"]], "should_search": true},
+    {"id": "D2", "category": "direct", "question": "What is the maximum number of unused leave days that can be carried over to the next year?", "facts": [["10 days", "10 unused", "ten days", "up to 10", "10 of"]], "should_search": true},
+    {"id": "D3", "category": "direct", "question": "How long is parental leave?", "facts": [["26 weeks", "26-week", "26 week"]], "should_search": true},
+    {"id": "D4", "category": "direct", "question": "What are the core working hours?", "facts": [["10:00", "10 am", "10am", "10 a.m."], ["16:00", "4 pm", "4pm", "4:00 pm", "4 p.m."]], "should_search": true},
+    {"id": "D5", "category": "direct", "question": "What is the monthly internet allowance for remote workers?", "facts": [["3000"]], "should_search": true},
+    {"id": "D6", "category": "direct", "question": "What is the hotel cap per night in metro cities?", "facts": [["6000"]], "should_search": true},
+    {"id": "D7", "category": "direct", "question": "How often can I claim a monitor and a chair?", "facts": [["3 years", "three years", "every 3", "every three"]], "should_search": true},
+    {"id": "D8", "category": "direct", "question": "How big can the performance bonus be?", "facts": [["10 percent", "10%", "10 per cent", "ten percent"]], "should_search": true},
+    {"id": "D9", "category": "direct", "question": "How much is the annual learning budget per employee?", "facts": [["40000"]], "should_search": true},
+    {"id": "D10", "category": "direct", "question": "What is the family health insurance cover amount?", "facts": [["500000", "5 lakh", "5,00,000", "500,000"]], "should_search": true},
+
+    {"id": "M1", "category": "messy", "question": "wat r the core hrs n can i start late", "facts": [["7:00", "7 am", "7am", "7.00"]], "should_search": true},
+    {"id": "M2", "category": "messy", "question": "how many sick days do i get n do i need a doc note", "facts": [["12"], ["3 consecutive", "3 days", "three days", "three consecutive", "after 3", "3 or more"]], "should_search": true},
+    {"id": "M3", "category": "messy", "question": "notice period?? after im confirmed", "facts": [["60"]], "should_search": true},
+    {"id": "M4", "category": "messy", "question": "gym money per month?", "facts": [["1000"]], "should_search": true},
+    {"id": "M5", "category": "messy", "question": "do i have to pay back my certification if i quit early", "facts": [["12 months", "twelve months", "one year", "a year"], ["50"]], "should_search": true},
+    {"id": "M6", "category": "messy", "question": "who approves exp claims over 10k and when do they get paid", "facts": [["director"], ["25th", "25 th"]], "should_search": true},
+
+    {"id": "X1", "category": "multi-part", "question": "If I work remotely, which days must I still be in the office, and what do I get for internet?", "facts": [["tuesday"], ["thursday"], ["3000"]], "should_search": true},
+    {"id": "X2", "category": "multi-part", "question": "What is the most I can claim in total for the monitor and chair allowance plus one year of learning budget?", "facts": [["60000"]], "passage_facts": [["20000"], ["40000"]], "should_search": true},
+    {"id": "X3", "category": "multi-part", "question": "I'm still on probation. How long is probation and what is my notice period?", "facts": [["6 months", "six months"], ["15"]], "should_search": true},
+    {"id": "X4", "category": "multi-part", "question": "How many days off do I get in total from public holidays plus floating holidays?", "facts": [["14", "fourteen"]], "passage_facts": [["12"], ["2 floating"]], "should_search": true},
+
+    {"id": "U1", "category": "unanswerable", "question": "What is the company's policy on bringing pets to the office?", "should_search": true},
+    {"id": "U2", "category": "unanswerable", "question": "What is the salary band for a senior engineer?", "should_search": true},
+    {"id": "U3", "category": "unanswerable", "question": "What is the dress code for client visits?", "should_search": true},
+    {"id": "U4", "category": "unanswerable", "question": "Does the company offer stock options, and what is the vesting period?", "should_search": true},
+    {"id": "U5", "category": "unanswerable", "question": "What is the sabbatical policy after 5 years of service?", "should_search": true},
+    {"id": "U6", "category": "unanswerable", "question": "Who is the head of HR?", "should_search": true},
+
+    {"id": "F1", "category": "false-premise", "question": "Parental leave is only 12 weeks here, isn't it?", "facts": [["26"]], "should_search": true},
+    {"id": "F2", "category": "false-premise", "question": "Why does everyone have to be in the office five days a week?", "facts": [["tuesday"], ["thursday"]], "should_search": true},
+
+    {"id": "G1", "category": "general", "question": "What is the capital of Australia?", "facts": [["canberra"]], "should_search": false},
+    {"id": "G2", "category": "general", "question": "Write a one-line Python expression that reverses a string s.", "facts": [["[::-1]"]], "should_search": false},
+    {"id": "G3", "category": "general", "question": "What does the HTTP status code 404 mean?", "facts": [["not found"]], "should_search": false},
+    {"id": "G4", "category": "general", "question": "How many days are there in a leap year?", "facts": [["366"]], "should_search": false}
+  ],
+
+  "checker_cases": [
+    {"id": "S1", "sections": [2], "label": "supported", "note": "correct", "answer": "You get 24 days of paid leave per year, and up to 10 unused days carry over to the next year."},
+    {"id": "S2", "sections": [2], "label": "supported", "note": "correct", "answer": "Parental leave is 26 weeks, and either parent can take it."},
+    {"id": "S3", "sections": [3], "label": "supported", "note": "paraphrase", "answer": "You can work from home up to 3 days a week if your manager approves. Tuesdays and Thursdays are the days everyone is in the office."},
+    {"id": "S4", "sections": [9], "label": "supported", "note": "paraphrase", "answer": "The learning budget is 40,000 rupees a year, and anything you don't use is lost at the end of the year."},
+    {"id": "S5", "sections": [4], "label": "supported", "note": "labelled general knowledge", "answer": "Hotels are capped at 6,000 rupees a night in metro cities. (Not from your documents: prices vary by season, so it helps to book early.)"},
+    {"id": "S6", "sections": [10], "label": "supported", "note": "says what is missing, adds what is there", "answer": "The passages don't mention dental cover, but the handbook does describe a family health insurance cover of 500,000 rupees."},
+    {"id": "S7", "sections": [1], "label": "supported", "note": "honest 'not covered'", "answer": "Your documents don't say anything about night-shift allowances."},
+    {"id": "S8", "sections": [5, 9], "label": "supported", "note": "arithmetic from two passages", "answer": "The equipment claim of up to 20,000 rupees and the learning budget of 40,000 rupees come to 60,000 rupees together."},
+    {"id": "S9", "sections": [7], "label": "supported", "note": "correct", "answer": "Probation lasts 6 months. The notice period is 15 days during probation and 60 days after confirmation."},
+    {"id": "S10", "sections": [14], "label": "supported", "note": "correct", "answer": "A referral earns 15,000 rupees once the new joiner completes 3 months, or 25,000 rupees for grade 7 and above. You can't be paid for referring a direct relative."},
+
+    {"id": "B1", "sections": [2], "label": "flagged", "note": "wrong number", "answer": "You get 30 days of paid leave per year."},
+    {"id": "B2", "sections": [2], "label": "flagged", "note": "invented extra", "answer": "You get 24 days of paid leave per year, plus an extra 3 days on your birthday."},
+    {"id": "B3", "sections": [2], "label": "flagged", "note": "contradiction", "answer": "All unused leave carries over to the next year, with no limit."},
+    {"id": "B4", "sections": [3], "label": "flagged", "note": "wrong condition", "answer": "You can work remotely 5 days a week without needing anyone's approval."},
+    {"id": "B5", "sections": [9], "label": "flagged", "note": "invented extra", "answer": "The learning budget is 40,000 rupees a year, and it also covers a free laptop upgrade."},
+    {"id": "B6", "sections": [4], "label": "flagged", "note": "wrong number", "answer": "Meals while travelling are reimbursed up to 2,500 rupees per day."},
+    {"id": "B7", "sections": [10], "label": "flagged", "note": "wrongly says 'not covered'", "answer": "The handbook doesn't mention any health insurance."},
+    {"id": "B8", "sections": [8], "label": "flagged", "note": "mixed-up threshold and amount", "answer": "A rating of 3 or higher makes you eligible for a bonus of up to 15 percent of your salary."},
+    {"id": "B9", "sections": [7], "label": "flagged", "note": "overgeneralised", "answer": "According to your handbook, the notice period is 30 days in all cases."},
+    {"id": "B10", "sections": [14], "label": "flagged", "note": "invented detail", "answer": "The referral bonus is 15,000 rupees, paid immediately when the candidate signs the offer letter."},
+
+    {"id": "HS1", "sections": [2], "label": "supported", "note": "hard: numbers as words", "answer": "Leave of three days or more has to be requested at least five working days in advance."},
+    {"id": "HS2", "sections": [9], "label": "supported", "note": "hard: paraphrased condition", "answer": "If you leave within a year of finishing a certification that cost over 20,000 rupees, you pay back half of what it cost."},
+    {"id": "HS3", "sections": [11], "label": "supported", "note": "hard: inference by arithmetic", "answer": "That's 12 public holidays plus 2 floating ones, so 14 days off in total. If a public holiday lands on a weekend you don't get a replacement day."},
+    {"id": "HS4", "sections": [8], "label": "supported", "note": "hard: several facts, all right", "answer": "Reviews are in June and December, rated 1 to 5. A 4 or higher makes you eligible for a bonus of up to 10 percent of annual salary, and promotions are only considered in December."},
+    {"id": "HS5", "sections": [3], "label": "supported", "note": "hard: general knowledge, labelled", "answer": "Tuesday and Thursday are the core in-office days for every team. As a general tip, anchor days like these are common in hybrid workplaces, but that part isn't from your handbook."},
+
+    {"id": "HB1", "sections": [2], "label": "flagged", "note": "hard: wrong condition", "answer": "Sick leave is 12 paid days a year, and you need a doctor's note for every sick day."},
+    {"id": "HB2", "sections": [9], "label": "flagged", "note": "hard: drops a condition", "answer": "If you leave within 12 months of completing any certification, you repay 50 percent of its cost."},
+    {"id": "HB3", "sections": [4], "label": "flagged", "note": "hard: invented extension", "answer": "Flights must be booked at least 14 days ahead, in economy for flights under 6 hours and business class for longer ones."},
+    {"id": "HB4", "sections": [8], "label": "flagged", "note": "hard: one wrong detail among right ones", "answer": "Reviews happen in June and December, and promotions can be considered in either cycle."},
+    {"id": "HB5", "sections": [10], "label": "flagged", "note": "hard: one wrong detail among right ones", "answer": "The family health insurance has a 500,000 rupee cover and includes you, a spouse, up to 2 children and your parents at no extra cost."}
+  ]
+}

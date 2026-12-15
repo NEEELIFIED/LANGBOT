@@ -1,0 +1,46 @@
+# Start:  docker compose up --build -d     then open http://localhost:8501
+# Logs:   docker compose logs -f
+# Stop:   docker compose down               (chats, memories and documents are kept)
+# Wipe:   docker compose down -v            (also deletes all of them)
+#
+# Only the database, to run the app with `streamlit run app/streamlit_frontend.py`:
+#         docker compose up -d postgres
+
+services:
+  chatbot:
+    build: .
+    image: langgraph-chatbot
+    container_name: langgraph-chatbot
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8501:8501"
+    env_file: .env # GOOGLE_API_KEY
+    environment:
+      DATABASE_URL: postgresql://chatbot:chatbot@postgres:5432/chatbot
+    volumes:
+      - chatbot-data:/app/data # rag_store/, the document library
+    restart: unless-stopped
+
+  postgres: # Chats (short-term memory) and memories (long-term memory)
+    image: pgvector/pgvector:pg17 # Postgres with vector search
+    container_name: langgraph-postgres
+    environment:
+      POSTGRES_USER: chatbot
+      POSTGRES_PASSWORD: chatbot # Fine for local use; change it before deploying
+      POSTGRES_DB: chatbot
+    ports:
+      - "127.0.0.1:5442:5432" # Reachable from this computer only
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chatbot -d chatbot -h 127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  chatbot-data:
+  postgres-data:

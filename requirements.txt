@@ -1,0 +1,29 @@
+langgraph==1.2.24
+langchain-core==1.8.5
+langchain-google-genai==4.5.3
+python-dotenv==1.2.4
+streamlit==1.68.0
+
+# Memory: chats and long-term memories in Postgres (memory_store.py)
+langgraph-checkpoint-postgres==3.3.0
+psycopg[binary,pool]==3.3.10
+
+# Tools: the MCP server (mcp_server.py) and the client that connects to it
+mcp==1.30.0
+langchain-mcp-adapters==0.3.2
+ddgs==9.16.1
+yfinance==1.8.0
+
+# Documents (RAG): read PDFs, split text, and search vectors (rag_store.py,
+# rag_benchmark.py). Embeddings come from Gemini via langchain-google-genai.
+pypdf==7.3.1
+langchain-text-splitters==1.2.0
+faiss-cpu==1.16.1
+
+# Optional: local Harrier embedding models (embedding_benchmark.py). About
+# 130 MB for the CPU build of PyTorch, plus 0.5-1.2 GB per model on first use.
+torch==2.15.0
+sentence-transformers==6.3.0
+
+# Needed to run CHATBOT.ipynb in VS Code / Jupyter
+ipykernel==7.4.0
