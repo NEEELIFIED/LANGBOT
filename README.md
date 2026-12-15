@@ -87,3 +87,7 @@ What the evaluation showed, on a small fictional handbook:
 - The free Gemini tier limits requests and 1,000 embeddings a day; the bigger models have little or no free quota.
 - Documents live in SQLite and a FAISS file, not Postgres.
 - Scanned PDFs (images of pages) need OCR first and aren't supported.
+
+## License
+
+[MIT](LICENSE): free to use, copy, modify and share, including commercially. Keep the copyright notice.
