@@ -1,0 +1,406 @@
+/* ---------- Messages ---------- */
+
+.message.user {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.bubble {
+  max-width: 82%;
+  padding: 10px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 20px 20px 6px 20px;
+  background: var(--glass-strong);
+  box-shadow: var(--shadow);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message.assistant {
+  display: flex;
+  gap: 14px;
+}
+
+.message.assistant > .orb {
+  margin-top: 1px;
+}
+
+.answer {
+  flex: 1;
+  min-width: 0;
+}
+
+.status {
+  font-size: 0.95rem;
+}
+
+.actions {
+  display: flex;
+  margin-top: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.message:hover .actions,
+.actions:focus-within {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .actions {
+    opacity: 1;
+  }
+}
+
+/* ---------- Answer text ---------- */
+
+.prose {
+  overflow-wrap: anywhere;
+}
+
+.prose > * + *,
+.step-detail > * + *,
+.summary-text > * + * {
+  margin-top: 0.8em;
+}
+
+.prose h1,
+.prose h2,
+.prose h3 {
+  margin-top: 1.3em;
+  font-size: 1.12rem;
+  line-height: 1.35;
+}
+
+.prose ul {
+  padding-left: 1.3em;
+  list-style: disc;
+}
+
+.prose ol {
+  padding-left: 1.3em;
+}
+
+.prose li + li {
+  margin-top: 0.3em;
+}
+
+.prose blockquote {
+  margin-inline: 0;
+  padding-left: 14px;
+  border-left: 3px solid var(--line);
+  color: var(--muted);
+}
+
+code {
+  padding: 0.1em 0.35em;
+  border-radius: 6px;
+  background: var(--code-bg);
+  font: 0.86em var(--mono);
+}
+
+.code-block {
+  position: relative;
+}
+
+.code-block pre {
+  margin: 0;
+  padding: 14px 44px 14px 16px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--code-bg);
+  line-height: 1.55;
+}
+
+.code-block code {
+  padding: 0;
+  background: none;
+}
+
+.code-block > button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+th,
+td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.streaming > :last-child:not(.code-block, .table-scroll, ul, ol)::after,
+.streaming > :is(ul, ol):last-child > li:last-child::after {
+  content: '';
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-left: 0.3em;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: blink 1s ease-in-out infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* ---------- Tool steps, summary, document check ---------- */
+
+.steps {
+  margin-bottom: 10px;
+}
+
+.steps-toggle,
+.summary > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 550;
+}
+
+.chevron {
+  flex: none;
+  transition: rotate 0.2s;
+}
+
+[aria-expanded='true'] > .chevron {
+  rotate: 180deg;
+}
+
+.steps ul {
+  margin-top: 6px;
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+}
+
+.step > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 3px 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  text-align: left;
+}
+
+.step > button > svg {
+  flex: none;
+}
+
+.step.failed > button {
+  color: var(--danger);
+}
+
+.step-detail {
+  max-height: 260px;
+  margin: 4px 0 8px;
+  padding: 10px 14px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--glass);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  text-align: center;
+}
+
+.summary-text {
+  margin-top: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--glass);
+  color: var(--muted);
+  font-size: 0.88rem;
+  text-align: left;
+}
+
+.check {
+  margin-top: 12px;
+  font-size: 0.85rem;
+}
+
+.check svg {
+  flex: none;
+}
+
+p.check,
+.check > p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+
+.check.ok {
+  color: var(--aqua);
+}
+
+.check.warn {
+  color: var(--warn);
+}
+
+.check ul {
+  margin-top: 4px;
+  padding-left: 23px;
+  list-style: disc;
+  color: var(--muted);
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--glass);
+  font-size: 0.9rem;
+}
+
+.notice > div {
+  flex: 1;
+  min-width: 200px;
+}
+
+.notice p {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.notice.error {
+  border-color: var(--danger);
+}
+
+.notice.error strong {
+  color: var(--danger);
+}
+
+/* ---------- Composer ---------- */
+
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 12px 8px;
+  border-radius: 24px;
+  cursor: text;
+}
+
+.composer:focus-within {
+  border-color: var(--accent);
+  box-shadow:
+    var(--shadow),
+    0 0 0 4px var(--accent-soft);
+}
+
+.composer textarea {
+  width: 100%;
+  max-height: 220px;
+  padding: 2px 8px 6px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: none;
+  line-height: 1.55;
+}
+
+.composer textarea::placeholder {
+  color: var(--muted);
+}
+
+.composer-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.count {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.send {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.send:disabled {
+  background: var(--accent-soft);
+  color: var(--muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.composer .chips {
+  padding: 0 4px 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--glass);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.chip svg {
+  flex: none;
+}
+
+.chip button {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.jump {
+  position: absolute;
+  top: -44px;
+  left: calc(50% - 17px);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}

@@ -1,9 +1,9 @@
-# Start:  docker compose up --build -d     then open http://localhost:8501
+# Start:  docker compose up --build -d     then open http://localhost:8000
 # Logs:   docker compose logs -f
 # Stop:   docker compose down               (chats, memories and documents are kept)
 # Wipe:   docker compose down -v            (also deletes all of them)
 #
-# Only the database, to run the app with `streamlit run app/streamlit_frontend.py`:
+# Only the database, to run the app outside Docker (see README.md):
 #         docker compose up -d postgres
 
 services:
@@ -15,7 +15,9 @@ services:
       postgres:
         condition: service_healthy
     ports:
-      - "8501:8501"
+      # This computer only, as there are no accounts. To open it to a network, set
+      # APP_PASSWORD in .env first, then BIND_ADDRESS=0.0.0.0
+      - "${BIND_ADDRESS:-127.0.0.1}:8000:8000"
     env_file: .env # GOOGLE_API_KEY
     environment:
       DATABASE_URL: postgresql://chatbot:chatbot@postgres:5432/chatbot

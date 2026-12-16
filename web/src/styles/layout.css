@@ -1,0 +1,286 @@
+#root {
+  height: 100dvh;
+}
+
+.app {
+  position: relative;
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Soft colour behind everything, so the glass has something to blur */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(45vmax 40vmax at 12% -5%, var(--wash-1), transparent 70%),
+    radial-gradient(40vmax 38vmax at 100% 30%, var(--wash-2), transparent 70%),
+    radial-gradient(42vmax 34vmax at 40% 112%, var(--wash-3), transparent 70%);
+}
+
+/* ---------- Sidebar ---------- */
+
+.sidebar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  gap: 12px;
+  width: 268px;
+  margin: 10px 0 10px 10px;
+  padding: 12px 10px;
+  border-radius: 20px;
+}
+
+.app:not(.with-sidebar) .sidebar {
+  display: none;
+}
+
+.sidebar header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 6px;
+}
+
+.brand {
+  flex: 1;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+
+.new-chat {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--glass-strong);
+  font-weight: 600;
+  text-align: left;
+}
+
+.new-chat:hover {
+  border-color: var(--accent);
+}
+
+.history {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.history h2 {
+  padding: 4px 10px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 550;
+}
+
+.history > p {
+  padding: 4px 10px;
+}
+
+.thread {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.thread:hover {
+  background: var(--accent-soft);
+}
+
+.thread-mark {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: var(--accent-soft);
+}
+
+.thread-title {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.busy-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--aqua);
+}
+
+.sidebar footer {
+  display: grid;
+  gap: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.sidebar footer button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.sidebar footer button:hover {
+  background: var(--accent-soft);
+}
+
+.scrim {
+  display: none;
+}
+
+/* ---------- Main column ---------- */
+
+.stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 56px;
+  padding: 10px 16px 0;
+}
+
+.topbar h1 {
+  flex: 1;
+  overflow: hidden;
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
+}
+
+.column,
+.dock {
+  width: min(100% - 32px, 760px);
+  margin-inline: auto;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding: 18px 0 30px;
+}
+
+.dock {
+  position: relative;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+}
+
+.disclaimer {
+  padding-top: 6px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+/* ---------- A new chat: everything gathers in the middle ---------- */
+
+.empty-chat .scroll {
+  flex: 0 1 auto;
+  margin-top: auto;
+}
+
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 20px 26px;
+  text-align: center;
+}
+
+.welcome h1 {
+  margin-top: 8px;
+  font-size: clamp(1.8rem, 4.4vw, 2.7rem);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.welcome p {
+  max-width: 46ch;
+  color: var(--muted);
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: min(100% - 32px, 760px);
+  margin: 8px auto auto;
+  padding-bottom: 8vh;
+}
+
+.suggestion {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--glass);
+  font-size: 0.875rem;
+}
+
+.suggestion:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- Small screens: the sidebar floats over the chat ---------- */
+
+@media (max-width: 859px) {
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    margin: 8px;
+    background: var(--glass-strong);
+  }
+
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    background: rgb(8 12 30 / 0.35);
+  }
+
+  .scroll {
+    scrollbar-gutter: auto;
+  }
+}

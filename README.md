@@ -1,6 +1,6 @@
 # LANGBOT
 
-A chatbot built with **LangGraph** and **Gemini**, with a Streamlit interface. It remembers you across chats, answers questions about your own documents, and checks those answers against the documents.
+A chatbot built with **LangGraph** and **Gemini**, with a React interface. It remembers you across chats, answers questions about your own documents, and checks those answers against the documents.
 
 ## What it does
 
@@ -12,8 +12,14 @@ A chatbot built with **LangGraph** and **Gemini**, with a Streamlit interface. I
   
   The model saves facts with a `save_memory` tool and looks things up with `search_memory`. The **Memory** button in the sidebar lists everything and deletes it. Before saving, a new fact or preference is compared with the closest ones already stored: a repeat is skipped, and a newer version replaces the old one.
 - **Tools through MCP:** web search, calculator, stock prices and document search come from an MCP server (`app/mcp_server.py`).
-- **Documents (RAG):** attach PDFs or text files in the chat box. They are split, embedded with Gemini and searched with FAISS.
+- **Documents (RAG):** attach or drop PDFs and text files in the chat box. They are split, embedded with Gemini and searched with FAISS.
 - **Checked document answers:** when a turn searches your documents, a *passage check* keeps only relevant passages (and retries once with a reworded query), and an *answer check* marks the answer "checked against your documents" or lists the claims the sources don't support. This borrows ideas from Corrective RAG and Self-RAG; it is not a full implementation of either.
+
+## The interface
+
+React, TypeScript, CSS and [Motion](https://motion.dev), in `web/`. It streams answers and tool steps, keeps a stopped answer, shows the document check under each answer, and has panels for memory and documents. It follows the device's light or dark setting and works on a phone.
+
+`app/api.py` is a small FastAPI layer between the page and the chatbot. The earlier Streamlit page still works: `streamlit run app/streamlit_frontend.py`.
 
 ## How a message flows
 
@@ -32,16 +38,36 @@ cp .env.example .env          # then put your key in .env
 docker compose up --build -d  # app + Postgres
 ```
 
-Open http://localhost:8501. Stop with `docker compose down`; add `-v` to also delete chats, memories and documents.
+Open http://localhost:8000. Stop with `docker compose down`; add `-v` to also delete chats, memories and documents.
 
-To run the app outside Docker (built and tested with Python 3.14):
+To run the app outside Docker (built and tested with Python 3.14 and Node 24):
 
 ```bash
 python -m venv .venv && .venv/Scripts/activate     # Windows; use source .venv/bin/activate elsewhere
 pip install -r requirements-dev.txt
 docker compose up -d postgres                       # the database only
-streamlit run app/streamlit_frontend.py
+cd web && npm install && npm run build && cd ..     # the page
+uvicorn api:app --app-dir app --port 8000
 ```
+
+While changing the page, run `npm run dev` in `web/` as well and open http://localhost:5173 for instant reload.
+
+### Putting it on a server
+
+The image serves the page and the API on one port (`PORT`, default 8000). Before anyone else can reach it:
+
+1. Set `APP_PASSWORD`. There are no accounts, so everyone who gets in shares one memory and library.
+2. Change the database password in `docker-compose.yml`.
+3. Put HTTPS in front (your host's, or a reverse proxy such as Caddy). The password is not protected over plain HTTP.
+4. Set `BIND_ADDRESS=0.0.0.0` only if the proxy runs on another machine.
+
+Run a single app process: it keeps track of the replies being written.
+
+### Free hosting on Render
+
+[Deploy to Render](https://render.com/deploy?repo=https://github.com/NEEELIFIED/LANGBOT) creates the app and its database from `render.yaml`. It asks for `GOOGLE_API_KEY`; Render makes up `APP_PASSWORD`, shown under the service's Environment tab (any user name works).
+
+The free plan sleeps after 15 quiet minutes and is slow to wake, loses uploaded documents on every restart, and deletes the database some weeks after its 30-day expiry unless it is upgraded.
 
 The database listens on `127.0.0.1:5442` with the default password `chatbot`. That is fine on your own computer; change it before deploying anywhere.
 
@@ -54,11 +80,16 @@ The database listens on `127.0.0.1:5442` with the default password `chatbot`. Th
 | `CONTEXT_TOKEN_LIMIT` | `8000` | When a long chat starts being summarised |
 | `CHECKER_MODEL` | same as the chat model | Model for the passage and answer checks |
 | `CHECK_DOCUMENT_ANSWERS` | `1` | `0` turns both checks off |
+| `APP_PASSWORD` | none | If set, the browser asks for it (any user name) |
+| `BIND_ADDRESS` | `127.0.0.1` | Which network Docker Compose listens on |
+| `MAX_UPLOAD_MB` | `50` | Largest document that can be added |
+| `MCP_START_TIMEOUT` | `60` | Seconds to wait for the tool server; raise it on very slow hosts |
 
 ## Project layout
 
 ```
-app/          the chatbot: graph and tools, memory store, document store, MCP server, Streamlit page
+app/          the chatbot: graph and tools, memory store, document store, MCP server, web API, Streamlit page
+web/          the React page
 tests/        pytest suite (fast; Gemini is faked). `pytest --live` adds a few real Gemini calls
 evals/        evaluation set and runner for document questions and the answer check
 benchmark/    FAISS index and embedding benchmarks, with their results
@@ -83,7 +114,7 @@ What the evaluation showed, on a small fictional handbook:
 
 ## Known limits
 
-- There is no login: everyone who opens the app shares one memory and one document library.
+- There are no user accounts: everyone who opens the app shares one memory and one document library. `APP_PASSWORD` only decides who gets in.
 - The free Gemini tier limits requests and 1,000 embeddings a day; the bigger models have little or no free quota.
 - Documents live in SQLite and a FAISS file, not Postgres.
 - Scanned PDFs (images of pages) need OCR first and aren't supported.

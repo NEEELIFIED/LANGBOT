@@ -12,6 +12,10 @@ __pycache__/
 *.ipynb
 .ipynb_checkpoints/
 
+# Built inside the image
+web/node_modules/
+web/dist/
+
 # Local data (chats, documents)
 chatbot.db*
 rag_store/

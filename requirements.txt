@@ -4,6 +4,11 @@ langchain-google-genai==4.5.3
 python-dotenv==1.2.4
 streamlit==1.68.0
 
+# The React page (web/) talks to the chatbot through app/api.py
+fastapi==0.168.1
+uvicorn==0.56.0
+python-multipart==0.0.34
+
 # Memory: chats and long-term memories in Postgres (memory_store.py)
 langgraph-checkpoint-postgres==3.3.0
 psycopg[binary,pool]==3.3.10

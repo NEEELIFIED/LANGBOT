@@ -1,7 +1,15 @@
-# LangGraph chatbot: Streamlit app + MCP tool server + document library (RAG).
+# LangGraph chatbot: React page + API + MCP tool server + document library (RAG).
 # The MCP server is a child process of the app, so one container runs everything.
 #
-#   docker compose up --build -d     then open http://localhost:8501
+#   docker compose up --build -d     then open http://localhost:8000
+
+# Build the React page; only the finished files go into the app image
+FROM node:24-slim AS web
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci
+COPY web/ ./
+RUN npm run build
 
 FROM python:3.14-slim
 
@@ -24,16 +32,18 @@ RUN grep -vE '^(torch|sentence-transformers|ipykernel)==' requirements.txt > req
 
 COPY .streamlit/ .streamlit/
 COPY app/ app/
+COPY --from=web /web/dist web/dist
 
 RUN useradd --create-home --uid 1000 app \
     && mkdir -p /app/data \
     && chown -R app:app /app/data
 USER app
 
-EXPOSE 8501
+# One process: it keeps track of the replies being written. Hosting services that
+# choose the port set PORT.
+ENV PORT=8000
+EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"
+    CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://localhost:{os.environ[\"PORT\"]}/api/health')"
 
-CMD ["streamlit", "run", "app/streamlit_frontend.py", \
-     "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true", \
-     "--browser.gatherUsageStats=false"]
+CMD ["sh", "-c", "exec uvicorn api:app --app-dir app --host 0.0.0.0 --port $PORT"]

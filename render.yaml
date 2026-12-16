@@ -1,0 +1,35 @@
+# Render (render.com) reads this to create the app and its database:
+#   https://render.com/deploy?repo=https://github.com/NEEELIFIED/LANGBOT
+# It asks for GOOGLE_API_KEY. The page's password is made up by Render; find it
+# under the service's Environment tab (any user name works).
+#
+# Free plan limits: the app sleeps after 15 quiet minutes, uploaded documents are
+# lost when it restarts, and the database expires 30 days after it is created.
+
+databases:
+  - name: langbot-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: "17"
+    databaseName: chatbot
+    user: chatbot
+    ipAllowList: [] # reachable only from inside Render
+
+services:
+  - type: web
+    name: langbot
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: APP_PASSWORD
+        generateValue: true
+      - key: MCP_START_TIMEOUT # the free plan's processor is very slow
+        value: "600"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: langbot-db
+          property: connectionString

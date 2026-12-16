@@ -18,6 +18,10 @@ evals/.cache/
 benchmark/data/
 benchmark/cache/
 
+# React page: installed packages and the built files
+web/node_modules/
+web/dist/
+
 # Editor and notebooks
 .vscode/
 .ipynb_checkpoints/

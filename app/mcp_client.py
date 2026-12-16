@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import atexit
 import concurrent.futures
+import os
 import threading
 from contextlib import AsyncExitStack
 from typing import Any
@@ -22,7 +23,8 @@ from langchain_core.tools import BaseTool, StructuredTool
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langchain_mcp_adapters.tools import load_mcp_tools
 
-START_TIMEOUT = 60  # Seconds to wait for the servers to start
+# Seconds to wait for the servers to start; very slow hosts need more
+START_TIMEOUT = float(os.getenv("MCP_START_TIMEOUT") or 60)
 CALL_TIMEOUT = 60  # Seconds to wait for one tool call
 
 
