@@ -10,7 +10,7 @@ A chatbot built with **LangGraph** and **Gemini**, with a Streamlit interface. I
   - *Procedural*: how you want answers ("keep them short")
   - *Episodic*: a summary of each past chat, plus a searchable log of what was said
   
-  The model saves facts with a `save_memory` tool and looks things up with `search_memory`. The **Memory** button in the sidebar lists everything and deletes it.
+  The model saves facts with a `save_memory` tool and looks things up with `search_memory`. The **Memory** button in the sidebar lists everything and deletes it. Before saving, a new fact or preference is compared with the closest ones already stored: a repeat is skipped, and a newer version replaces the old one.
 - **Tools through MCP:** web search, calculator, stock prices and document search come from an MCP server (`app/mcp_server.py`).
 - **Documents (RAG):** attach PDFs or text files in the chat box. They are split, embedded with Gemini and searched with FAISS.
 - **Checked document answers:** when a turn searches your documents, a *passage check* keeps only relevant passages (and retries once with a reworded query), and an *answer check* marks the answer "checked against your documents" or lists the claims the sources don't support. This borrows ideas from Corrective RAG and Self-RAG; it is not a full implementation of either.

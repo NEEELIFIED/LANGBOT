@@ -97,11 +97,13 @@ class FakeEmbedder:
 
 
 @pytest.fixture
-def embedder(backend: Any, monkeypatch: pytest.MonkeyPatch) -> FakeEmbedder:
+def embedder(backend: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
     """Replace Gemini embeddings with FakeEmbedder for one test."""
     fake = FakeEmbedder()
     monkeypatch.setattr(backend.memory_store.rag_store, "_require_embedder", lambda: fake)
-    return fake
+    backend.memory_store._embeddings.clear()  # Don't reuse vectors from the real or an earlier fake embedder
+    yield fake
+    backend.memory_store._embeddings.clear()
 
 
 @pytest.fixture

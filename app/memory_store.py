@@ -27,6 +27,7 @@ from __future__ import annotations
 import atexit
 import logging
 import os
+import re
 import uuid
 from dataclasses import dataclass
 from datetime import datetime
@@ -108,18 +109,29 @@ class _MemoryEmbeddings(Embeddings):
     remember() carry on without embeddings instead.
     """
 
+    def __init__(self) -> None:
+        # Saving a memory looks for duplicates first, then saves: the same text twice.
+        # Recent texts are kept so it is embedded once. Gemini's free quota counts every text.
+        self._recent: dict[str, list[float]] = {}
+
+    def clear(self) -> None:
+        self._recent.clear()
+
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        # The store embeds the question once for every namespace it searches.
-        # Embed each distinct text once: Gemini's free quota counts every text.
-        unique = list(dict.fromkeys(texts))
-        vectors = dict(zip(unique, rag_store._require_embedder().embed_documents(unique)))
-        return [vectors[text] for text in texts]
+        # The store also embeds the question once for every namespace it searches
+        new = [t for t in dict.fromkeys(texts) if t not in self._recent]
+        if new:
+            self._recent.update(zip(new, rag_store._require_embedder().embed_documents(new)))
+            while len(self._recent) > 128:
+                del self._recent[next(iter(self._recent))]
+        return [self._recent[text] for text in texts]
 
     def embed_query(self, text: str) -> list[float]:
         return rag_store._require_embedder().embed_query(text)
 
 
 pool = _connect()
+_embeddings = _MemoryEmbeddings()
 
 checkpointer = PostgresSaver(pool)
 checkpointer.setup()  # Creates the tables on first use
@@ -128,7 +140,7 @@ store = PostgresStore(
     pool,
     index={
         "dims": rag_store.DIMENSIONS,
-        "embed": _MemoryEmbeddings(),
+        "embed": _embeddings,
         "fields": ["text"],
         "distance_type": "cosine",
         # Exact search: one user has far too few memories to need HNSW
@@ -192,6 +204,60 @@ def forget(user_id: str, memory_id: str) -> bool:
                 _delete_turns(user_id, memory_id)  # Forgetting a chat means it can't be searched either
             return True
     return False
+
+
+# ---------- Spotting duplicates ----------
+# Candidates are found by meaning, but meaning alone can't decide: "likes tea" and
+# "likes coffee" read alike and are different facts. So the caller (the model, in
+# langgraph_backend.resolve_duplicate) makes the final call on what is found here.
+
+# Gemini embeddings: paraphrases scored well above this, unrelated text below it
+DUPLICATE_CANDIDATE = 0.78
+NEAR_IDENTICAL = 0.98  # Treated as the same when no model is available to ask
+
+
+@dataclass
+class Match:
+    memory: Memory
+    score: float  # Cosine similarity; 1.0 for an identical memory
+    exact: bool = False  # The same words, ignoring case and punctuation
+
+
+def _words(text: str) -> str:
+    return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
+
+
+def similar(user_id: str, kind: Kind, text: str, limit: int = 3) -> list[Match]:
+    """Saved memories of one kind that read like ``text``, closest first.
+
+    An identical memory is found without searching. Others are found by
+    meaning, which needs an embedding: if that fails, only identical ones are found.
+    """
+    saved = list_memories(user_id, kind)
+    for memory in saved:
+        if _words(memory.text) == _words(text):
+            return [Match(memory, 1.0, exact=True)]
+    if not saved:
+        return []
+    try:
+        found = store.search(_namespace(user_id, kind), query=text, limit=limit)
+    except Exception:
+        log.warning("Can't search for similar memories", exc_info=True)
+        return []
+    return [Match(_memory(i), i.score, False) for i in found if i.score and i.score >= DUPLICATE_CANDIDATE]
+
+
+def remove_duplicates(user_id: str) -> int:
+    """Delete memories that repeat another of their kind word for word, keeping the newest."""
+    removed = 0
+    for kind in ("semantic", "procedural"):
+        seen: set[str] = set()
+        for memory in list_memories(user_id, kind, 1000):  # Newest first
+            if (key := _words(memory.text)) in seen:
+                store.delete(_namespace(user_id, kind), memory.id)
+                removed += 1
+            seen.add(key)
+    return removed
 
 
 def recall(user_id: str, question: str, exclude_episode: str | None = None) -> list[Memory]:

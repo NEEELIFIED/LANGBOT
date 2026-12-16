@@ -42,9 +42,10 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pypdf import PdfReader
 
 HERE = Path(__file__).parent
-load_dotenv(HERE / ".env")
+ROOT = HERE.parent  # The project folder, where .env lives
+load_dotenv(ROOT / ".env")
 # Set RAG_STORE_DIR to keep the library somewhere else (tests use this)
-STORE_DIR = Path(os.getenv("RAG_STORE_DIR") or HERE / "rag_store")
+STORE_DIR = Path(os.getenv("RAG_STORE_DIR") or ROOT / "rag_store")
 DB_PATH = STORE_DIR / "library.db"
 INDEX_PATH = STORE_DIR / "index.faiss"
 
